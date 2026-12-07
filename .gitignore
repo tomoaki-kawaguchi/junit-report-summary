@@ -1,0 +1,18 @@
+# 環境変数・秘密情報
+.env
+.env.*
+!.env.example
+*credentials*
+*secret*
+*.pem
+*.key
+
+# Javaのビルド成果物（Mavenが target/ に出力する）
+target/
+*.class
+
+# IDE・OSのファイル
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
