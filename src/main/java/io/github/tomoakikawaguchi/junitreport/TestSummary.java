@@ -11,4 +11,12 @@ public record TestSummary(int total, int failures, int errors, int skipped, doub
         }
         return passed() * 100.0 / total;
     }
+    public TestSummary plus(TestSummary other){
+        return new TestSummary(
+            total + other.total,
+            failures + other.failures,
+            errors + other.errors,
+            skipped + other.skipped,
+            timeSeconds + other.timeSeconds);
+    }
 }
