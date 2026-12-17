@@ -15,4 +15,13 @@ class ReportParserTest{
 
         assertEquals(new TestSummary(10, 1, 2, 3, 1.5), summary);
     }
+
+    @Test
+    void parseDirectoryAddsAllReports() throws Exception {
+        ReportParser parser = new ReportParser();
+
+        TestSummary summary = parser.parseDirectory(Path.of("src/test/resources/reports"));
+
+        assertEquals(new TestSummary(14, 1, 2, 3, 2.0),summary);
+    }
 }

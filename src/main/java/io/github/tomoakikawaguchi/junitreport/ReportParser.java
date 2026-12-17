@@ -4,6 +4,8 @@ import java.nio.file.Path;
 import javax.xml.parsers.DocumentBuilderFactory;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
+import java.nio.file.DirectoryStream;
+import java.nio.file.Files;
 
 public  class ReportParser{
     public TestSummary parse(Path file) throws Exception{
@@ -22,5 +24,16 @@ public  class ReportParser{
 
         //　３．　TestSummary に 入れて返す
         return new TestSummary(total, failures, errors, skipped, timeSeconds);
+    }
+    public TestSummary parseDirectory(Path directory) throws Exception {
+        TestSummary sum = new TestSummary(0, 0 , 0, 0, 0.0);
+
+        try(DirectoryStream<Path> files = Files.newDirectoryStream(directory, "Test-*.xml")){
+            for (Path file : files){
+                sum = sum.plus(parse(file));
+            }
+        }
+
+        return sum;
     }
 }
