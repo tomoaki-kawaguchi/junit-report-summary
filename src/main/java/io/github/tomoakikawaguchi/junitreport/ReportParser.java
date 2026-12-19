@@ -6,14 +6,14 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.List;
+import org.w3c.dom.NodeList;
 
 public  class ReportParser{
     public TestSummary parse(Path file) throws Exception{
         //　１．ファイルを開く
-        Document document = DocumentBuilderFactory.newInstance()
-                .newDocumentBuilder()
-                .parse(file.toFile());
-        Element suite = document.getDocumentElement();
+        Element suite = openSuite(file);
 
         //　２．数字を取り出す
         int total = Integer.parseInt(suite.getAttribute("tests"));
@@ -28,7 +28,7 @@ public  class ReportParser{
     public TestSummary parseDirectory(Path directory) throws Exception {
         TestSummary sum = new TestSummary(0, 0 , 0, 0, 0.0);
 
-        try(DirectoryStream<Path> files = Files.newDirectoryStream(directory, "Test-*.xml")){
+        try(DirectoryStream<Path> files = Files.newDirectoryStream(directory, "TEST-*.xml")){
             for (Path file : files){
                 sum = sum.plus(parse(file));
             }
@@ -36,4 +36,53 @@ public  class ReportParser{
 
         return sum;
     }
+    private Element openSuite(Path file) throws Exception{
+        Document document = DocumentBuilderFactory.newInstance()
+                .newDocumentBuilder()
+                .parse(file.toFile());
+            return document.getDocumentElement();
+    }
+    // XMLを1つ読み、失敗・エラーになったテストの一覧を返す
+    public List<FailedTest> parseFailedTests(Path file) throws Exception{
+         // 見つけたテストを入れる、空のリストを用意する
+        List<FailedTest> failedTests = new ArrayList<>();
+
+        // <testcase> を全部取り出す
+        NodeList testCases = openSuite(file).getElementsByTagName("testcase");
+
+        // 0番目から順に、1件ずつ調べる
+        for(int i = 0; i < testCases.getLength(); i++){
+            // i番目の <testcase> を取り出す
+            Element testCase = (Element) testCases.item(i);
+
+            // 中の <failure> か <error> を探す（なければ null）
+            Element problem = findProblem(testCase);
+
+            // 見つかったときだけ、リストに追加する
+            if(problem != null){
+                failedTests.add(new FailedTest(
+                        testCase.getAttribute("classname"),   // どのクラスの
+                        testCase.getAttribute("name"),        // どのテストが
+                        problem.getAttribute("message")));    // なぜ失敗したか
+            }
+
+        }
+        // 集めた一覧を返す（失敗がなければ空のリスト）
+        return failedTests;
+    }
+
+    // <testcase> の中から <failure> か <error> を探す。どちらもなければ null を返す
+    private Element findProblem(Element testCase){
+        // 最初の <failure> を取り出す（なければ null）
+        Element failure = (Element) testCase.getElementsByTagName("failure").item(0);
+
+        // <failure> があれば、それを返して終わる
+        if(failure != null){
+            return failure;
+        }
+
+        // なければ <error> を返す（これもなければ null）
+        return (Element) testCase.getElementsByTagName("error").item(0);
+    }
+
 }

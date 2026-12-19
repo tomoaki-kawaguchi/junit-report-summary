@@ -3,6 +3,8 @@ package io.github.tomoakikawaguchi.junitreport;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.nio.file.Path;
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
 
 class ReportParserTest{
@@ -23,5 +25,18 @@ class ReportParserTest{
         TestSummary summary = parser.parseDirectory(Path.of("src/test/resources/reports"));
 
         assertEquals(new TestSummary(14, 1, 2, 3, 2.0),summary);
+    }
+    @Test
+    void findFailedAndErrorTests() throws Exception {
+        // 準備：読み取り係を用意する
+        ReportParser parser = new ReportParser();
+
+        // 実行：成功1件、失敗1件、エラー1件のXMLを読ませる
+        List<FailedTest> failedTests = parser.parseFailedTests(Path.of("src/test/resources/failed-report.xml"));
+
+        // 確認：成功した add は入らず、失敗とエラーの2件だけが入る
+        assertEquals(List.of(
+                new FailedTest("CalculatorTest", "divide", "expected 2 but was 3"),
+                new FailedTest("CalculatorTest", "divideByZero", "/ by zero")), failedTests);
     }
 }
