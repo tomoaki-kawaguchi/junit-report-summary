@@ -17,5 +17,9 @@ public class Main {
                 summary.total(), summary.passed(), summary.failures(), summary.errors(), summary.skipped());
         System.out.printf("Pass rate: %.1f%%   Time: %.2fs%n",
                 summary.passRate(), summary.timeSeconds());
+        // 失敗があれば、終了コード1で終わる
+        if (summary.hasFailures()) {
+            System.exit(1);            
+        }
     }
 }

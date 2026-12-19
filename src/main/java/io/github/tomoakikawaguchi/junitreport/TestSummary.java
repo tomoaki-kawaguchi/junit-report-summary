@@ -19,4 +19,8 @@ public record TestSummary(int total, int failures, int errors, int skipped, doub
             skipped + other.skipped,
             timeSeconds + other.timeSeconds);
     }
+    // 失敗かエラーが1件でもあれば true
+    public boolean hasFailures(){
+        return failures > 0 ||errors > 0;
+    }
 }

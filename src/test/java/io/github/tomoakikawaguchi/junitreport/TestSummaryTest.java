@@ -1,6 +1,8 @@
 package io.github.tomoakikawaguchi.junitreport;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.beans.Transient;
 
@@ -42,5 +44,12 @@ class TestSummaryTest {
         TestSummary b = new TestSummary(10, 1, 2, 3, 1.5);
 
         assertEquals(new  TestSummary(14, 1, 2, 3, 2.0), a.plus(b));
+    }
+
+    @Test
+    void hasFailuresWhenAnyTestFailedOrErrored(){
+        assertTrue(new TestSummary(3, 1, 0, 0, 1.0).hasFailures());   // 失敗だけ
+        assertTrue(new TestSummary(3, 0, 1, 0, 1.0).hasFailures());   // エラーだけ
+        assertFalse(new TestSummary(3, 0, 0, 1, 1.0).hasFailures());  // スキップだけ
     }
 }
