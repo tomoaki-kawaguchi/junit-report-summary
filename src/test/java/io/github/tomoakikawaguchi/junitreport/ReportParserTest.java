@@ -39,4 +39,12 @@ class ReportParserTest{
                 new FailedTest("CalculatorTest", "divide", "expected 2 but was 3"),
                 new FailedTest("CalculatorTest", "divideByZero", "/ by zero")), failedTests);
     }
+    @Test
+    void parseFailedTestsInDirectoryCollectsAllFailures() throws Exception{
+        ReportParser parser = new ReportParser();
+
+        List<FailedTest> failedTests = parser.parseFailedTestsInDirectory(Path.of("src/test/resources/failed-reports"));
+
+        assertEquals(2, failedTests.size());   // 失敗1件 + エラー1件
+    }
 }

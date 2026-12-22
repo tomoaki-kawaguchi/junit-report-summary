@@ -1,6 +1,7 @@
 package io.github.tomoakikawaguchi.junitreport;
 
 import java.nio.file.Path;
+import java.util.List;
 
 public class Main {
 
@@ -17,6 +18,15 @@ public class Main {
                 summary.total(), summary.passed(), summary.failures(), summary.errors(), summary.skipped());
         System.out.printf("Pass rate: %.1f%%   Time: %.2fs%n",
                 summary.passRate(), summary.timeSeconds());
+        // 失敗したテストの一覧を表示する
+        List<FailedTest> failedTests = parser.parseFailedTestsInDirectory(Path.of(args[0]));
+        if (!failedTests.isEmpty()) {
+            System.out.println();
+            System.out.println("Failed tests:");
+            for (FailedTest test : failedTests){
+                System.out.printf("  - %s#%s : %s%n", test.className(), test.testName(), test.message());
+            }
+        }       
         // 失敗があれば、終了コード1で終わる
         if (summary.hasFailures()) {
             System.exit(1);            

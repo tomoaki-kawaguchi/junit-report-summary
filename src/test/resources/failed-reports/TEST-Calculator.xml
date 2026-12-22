@@ -1,0 +1,9 @@
+<testsuite name="CalculatorTest" tests="3" failures="1" errors="1" skipped="0" time="0.3">
+  <testcase name="add" classname="CalculatorTest" time="0.1"/>
+  <testcase name="divide" classname="CalculatorTest" time="0.1">
+    <failure message="expected 2 but was 3"/>
+  </testcase>
+  <testcase name="divideByZero" classname="CalculatorTest" time="0.1">
+    <error message="/ by zero"/>
+  </testcase>
+</testsuite>

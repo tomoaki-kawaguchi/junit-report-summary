@@ -84,5 +84,16 @@ public  class ReportParser{
         // なければ <error> を返す（これもなければ null）
         return (Element) testCase.getElementsByTagName("error").item(0);
     }
+        // フォルダ内の全XMLから、失敗・エラーになったテストを集める
+    public List<FailedTest> parseFailedTestsInDirectory(Path directory) throws Exception{
+        List<FailedTest> failedTests = new ArrayList<>();
 
+        try(DirectoryStream<Path> files = Files.newDirectoryStream(directory, "TEST-*.xml")){
+            for (Path file : files) {
+                failedTests.addAll(parseFailedTests(file));   // 1ファイル分の一覧を、まとめて追加する
+        }
+    }
+    
+    return failedTests;
+    }
 }
