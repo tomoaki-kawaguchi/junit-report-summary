@@ -21,6 +21,12 @@ public class Main {
         ReportParser parser = new ReportParser();
         TestSummary summary = parser.parseDirectory(directory);
 
+        // テスト結果が1件もなければ、メッセージを出して終わる
+        if (summary.total() == 0) {
+            System.err.println("Error: no test results found in: " + directory);
+            System.exit(2);
+        }
+
         System.out.printf("Tests: %d   Passed: %d   Failed: %d  Errors: %d  Skipped: %d%n",
                 summary.total(), summary.passed(), summary.failures(), summary.errors(), summary.skipped());
         System.out.printf("Pass rate: %.1f%%   Time: %.2fs%n",
