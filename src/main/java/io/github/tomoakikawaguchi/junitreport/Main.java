@@ -19,7 +19,15 @@ public class Main {
         }
 
         ReportParser parser = new ReportParser();
-        TestSummary summary = parser.parseDirectory(directory);
+        // XMLが壊れていたら、メッセージを出して終わる
+        TestSummary summary;
+        try{
+            summary = parser.parseDirectory(directory);
+        }catch (IllegalArgumentException e) {
+            System.err.println("Error: " + e.getMessage());
+            System.exit(2);
+            return;
+        }
 
         // テスト結果が1件もなければ、メッセージを出して終わる
         if (summary.total() == 0) {

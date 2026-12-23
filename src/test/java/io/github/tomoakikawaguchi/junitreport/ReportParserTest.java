@@ -6,6 +6,7 @@ import java.nio.file.Path;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class ReportParserTest{
 
@@ -46,5 +47,13 @@ class ReportParserTest{
         List<FailedTest> failedTests = parser.parseFailedTestsInDirectory(Path.of("src/test/resources/failed-reports"));
 
         assertEquals(2, failedTests.size());   // 失敗1件 + エラー1件
+    }
+    @Test
+    void brokenXmlThrowsException() {
+        ReportParser parser = new ReportParser();
+
+        // 壊れたXMLを読むと、IllegalArgumentException が投げられることを確かめる
+        assertThrows(IllegalArgumentException.class,
+            () -> parser.parse(Path.of("src/test/resources/broken-reports/TEST-Broken.xml")));
     }
 }

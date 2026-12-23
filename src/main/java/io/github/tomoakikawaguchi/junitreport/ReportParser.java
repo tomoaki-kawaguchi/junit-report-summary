@@ -9,6 +9,7 @@ import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
 import org.w3c.dom.NodeList;
+import org.xml.sax.SAXException;
 
 public  class ReportParser{
     public TestSummary parse(Path file) throws Exception{
@@ -37,10 +38,16 @@ public  class ReportParser{
         return sum;
     }
     private Element openSuite(Path file) throws Exception{
+        try{
+        
         Document document = DocumentBuilderFactory.newInstance()
-                .newDocumentBuilder()
-                .parse(file.toFile());
-            return document.getDocumentElement();
+                    .newDocumentBuilder()
+                    .parse(file.toFile());
+                return document.getDocumentElement();
+        } catch (SAXException e) {
+            // XMLが壊れていたら、ファイル名入りの分かりやすいエラーに変える
+            throw new IllegalArgumentException("Invalid XML file: " + file, e);
+        }
     }
     // XMLを1つ読み、失敗・エラーになったテストの一覧を返す
     public List<FailedTest> parseFailedTests(Path file) throws Exception{
