@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import org.w3c.dom.NodeList;
 import org.xml.sax.SAXException;
+import java.util.Comparator;
 
 public  class ReportParser{
     public TestSummary parse(Path file) throws Exception{
@@ -102,5 +103,34 @@ public  class ReportParser{
     }
     
     return failedTests;
+    }
+    // XMLを1つ読み、全テストの実行時間を返す
+    public List<TestCaseTime> parseTestTimes(Path file) throws Exception {
+        List<TestCaseTime> times = new ArrayList<>();
+
+        NodeList testCases = openSuite(file).getElementsByTagName("testcase");
+        for(int i = 0; i < testCases.getLength(); i++){
+            Element testCase = (Element) testCases.item(i);
+            times.add(new TestCaseTime(
+                testCase.getAttribute("classname"),
+                testCase.getAttribute("name"),
+                Double.parseDouble(testCase.getAttribute("time"))));
+        }
+        return times;
+    }
+    // フォルダ内の全XMLから、実行時間の長いテストを上位 limit 件まで返す
+    public List<TestCaseTime> findSlowestTests(Path directory, int limit) throws Exception {
+        List<TestCaseTime> all = new ArrayList<>();
+
+        try (DirectoryStream<Path> files = Files.newDirectoryStream(directory, "TEST-*.xml")){
+            for(Path file : files){
+            all.addAll(parseTestTimes(file));
+            }
+        }
+        // 実行時間の長い順に並べ替える
+        all.sort(Comparator.comparingDouble(TestCaseTime::timeSeconds).reversed());
+
+        // 先頭から limit 件だけ取り出す（全体が limit 件より少なければ全部）
+        return all.subList(0, Math.min(limit, all.size()));
     }
 }

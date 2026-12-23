@@ -1,0 +1,9 @@
+<testsuite name="SlowTest" tests="7" failures="0" errors="0" skipped="0" time="2.8">
+  <testcase name="testA" classname="SlowTest" time="0.1"/>
+  <testcase name="testB" classname="SlowTest" time="0.7"/>
+  <testcase name="testC" classname="SlowTest" time="0.3"/>
+  <testcase name="testD" classname="SlowTest" time="0.5"/>
+  <testcase name="testE" classname="SlowTest" time="0.2"/>
+  <testcase name="testF" classname="SlowTest" time="0.6"/>
+  <testcase name="testG" classname="SlowTest" time="0.4"/>
+</testsuite>

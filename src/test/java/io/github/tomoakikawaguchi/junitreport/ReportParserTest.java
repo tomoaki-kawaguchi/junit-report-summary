@@ -56,4 +56,23 @@ class ReportParserTest{
         assertThrows(IllegalArgumentException.class,
             () -> parser.parse(Path.of("src/test/resources/broken-reports/TEST-Broken.xml")));
     }
+    @Test
+    void parseTestTimesReadsAllTestCases() throws Exception {
+        ReportParser parser = new ReportParser();
+
+        List<TestCaseTime> times = parser.parseTestTimes(Path.of("src/test/resources/slow-reports/TEST-Slow.xml"));
+
+        assertEquals(7, times.size());                                       // 7件すべて読めている
+        assertEquals(new TestCaseTime("SlowTest", "testA", 0.1), times.get(0)); // 1件目の中身も正しい
+    }
+    @Test
+    void findSlowestTestsReturnsTop5InOrder() throws Exception {
+        ReportParser parser = new ReportParser();
+
+        List<TestCaseTime> slowest = parser.findSlowestTests(Path.of("src/test/resources/slow-reports"), 5); 
+
+        assertEquals(5, slowest.size());                                         // 7件のうち5件だけ
+        assertEquals(new TestCaseTime("SlowTest", "testB", 0.7), slowest.get(0)); // 1位は一番遅い testB
+        assertEquals(new TestCaseTime("SlowTest", "testC", 0.3), slowest.get(4)); // 5位は testC
+    }
 }

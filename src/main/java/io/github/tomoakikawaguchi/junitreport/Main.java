@@ -47,7 +47,14 @@ public class Main {
             for (FailedTest test : failedTests){
                 System.out.printf("  - %s#%s : %s%n", test.className(), test.testName(), test.message());
             }
-        }       
+        }
+        // 実行時間の長いテストを、上位5件まで表示する
+        List<TestCaseTime> slowest = parser.findSlowestTests(directory, 5);
+        System.out.println();
+        System.out.println("Slowest tests:");
+        for (TestCaseTime test : slowest){
+            System.out.printf("  - %s#%s : %.2fs%n", test.className(), test.testName(), test.timeSeconds());
+        }
         // 失敗があれば、終了コード1で終わる
         if (summary.hasFailures()) {
             System.exit(1);            
