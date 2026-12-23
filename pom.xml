@@ -27,13 +27,27 @@
         </dependency>
     </dependencies>
 
-    <!-- ④ テストを実行するプラグイン -->
+    <!-- ④ ビルドの設定（テストの実行、jarの作成） -->
     <build>
+        <finalName>junit-report-summary</finalName>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.5.3</version>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <version>3.4.2</version>
+                <configuration>
+                    <archive>
+                        <manifest>
+                            <!-- java -jar で最初に実行するクラス -->
+                            <mainClass>io.github.tomoakikawaguchi.junitreport.Main</mainClass>
+                        </manifest>
+                    </archive>
+                </configuration>
             </plugin>
         </plugins>
     </build>
